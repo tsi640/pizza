@@ -153,15 +153,39 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 150px;
+      grid-template-columns: minmax(0, 1.4fr) minmax(110px, .55fr) minmax(140px, .7fr);
       gap: 12px;
       margin-top: 22px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .datetime-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(96px, .75fr);
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .datetime-grid input {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .field {
       display: flex;
       flex-direction: column;
       gap: 7px;
+      min-width: 0;
+    }
+
+    .field-hint {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.3;
+      padding-left: 2px;
     }
 
     label {
@@ -174,6 +198,8 @@
 
     input {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       min-height: 52px;
       border: 1px solid var(--line);
       border-radius: 15px;
@@ -182,6 +208,22 @@
       padding: 0 14px;
       outline: none;
       transition: border .2s, box-shadow .2s;
+    }
+
+    input[type="date"],
+    input[type="time"] {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="date"]::-webkit-date-and-time-value,
+    input[type="time"]::-webkit-date-and-time-value {
+      min-width: 0;
+      text-align: left;
     }
 
     input:focus {
@@ -444,10 +486,15 @@
     @media (max-width: 620px) {
       body { padding-left: 12px; padding-right: 12px; }
       .form-grid { grid-template-columns: 1fr; }
+      .datetime-grid { grid-template-columns: minmax(0, 1.25fr) minmax(92px, .75fr); }
       .recipe-grid { grid-template-columns: 1fr; }
       .stat-grid { grid-template-columns: 1fr 1fr; }
       .install-btn { padding: 9px 10px; }
       .hero, .section-card { padding: 18px; }
+    }
+
+    @media (max-width: 360px) {
+      .datetime-grid { grid-template-columns: 1fr; }
     }
 
     @media (display-mode: standalone) {
@@ -472,17 +519,26 @@
     <section class="card hero">
       <div class="hero-kicker">🍕 OPTIMIERTER ABLAUF</div>
       <h2>Wann soll die erste Pizza in den Ofen?</h2>
-      <p class="lead">Backzeitpunkt und Anzahl eingeben. PizzaPlan rechnet Zutaten, Maschinenchargen und den kompletten Ablauf rückwärts aus.</p>
+      <p class="lead">Backzeitpunkt und gewünschte Anzahl ganzer Teiglinge eingeben. Die Teiglingsmasse ist optional – ohne Vorgabe wird sie automatisch aus dem 1-kg-Grundrezept abgeleitet.</p>
 
       <form id="plannerForm">
         <div class="form-grid">
           <div class="field">
-            <label for="bakeTime">BACKZEITPUNKT</label>
-            <input type="datetime-local" id="bakeTime" required />
+            <label>BACKZEITPUNKT</label>
+            <div class="datetime-grid">
+              <input type="date" id="bakeDate" aria-label="Backdatum" required />
+              <input type="time" id="bakeClock" aria-label="Backuhrzeit" required />
+            </div>
           </div>
           <div class="field">
-            <label for="pizzaCount">PIZZEN</label>
-            <input type="number" id="pizzaCount" min="1" max="60" step="1" value="18" inputmode="numeric" required />
+            <label for="pizzaCount">TEIGLINGE</label>
+            <input type="number" id="pizzaCount" min="1" max="100" step="1" value="7" inputmode="numeric" required />
+            <span class="field-hint">nur ganze Stück – nie 6,78</span>
+          </div>
+          <div class="field">
+            <label for="ballMass">MASSE / TEIGLING</label>
+            <input type="number" id="ballMass" min="180" max="350" step="1" inputmode="decimal" placeholder="automatisch" />
+            <span class="field-hint">leer = aus Grundrezept</span>
           </div>
         </div>
         <button class="primary" type="submit">Zeitplan erstellen</button>
@@ -495,43 +551,43 @@
         <div class="section-head">
           <div>
             <h3>Rezept</h3>
-            <p>Basis: 6 Teiglinge pro Maschinencharge</p>
+            <p>Grundrezept: exakt 1.000 g Mehl · 7 Teiglinge bei automatischer Masse</p>
           </div>
         </div>
 
         <div class="stat-grid">
-          <div class="stat"><span>Teiglinge</span><strong id="statPizzas">18</strong></div>
-          <div class="stat"><span>Chargen</span><strong id="statBatches">3</strong></div>
-          <div class="stat"><span>je Teigling</span><strong id="statBall">279 g</strong></div>
-          <div class="stat"><span>Gesamtteig</span><strong id="statTotal">5,03 kg</strong></div>
+          <div class="stat"><span>Teiglinge</span><strong id="statPizzas">7</strong></div>
+          <div class="stat"><span>Chargen</span><strong id="statBatches">1</strong></div>
+          <div class="stat"><span>je Teigling</span><strong id="statBall">237 g</strong></div>
+          <div class="stat"><span>Gesamtteig</span><strong id="statTotal">1,66 kg</strong></div>
         </div>
 
         <div class="recipe-grid">
           <div class="recipe-block">
-            <div class="recipe-title">Gesamtmenge <small id="recipeTotalLabel">für 18 Pizzen</small></div>
-            <div class="ingredient"><span>Poolish-Mehl</span><strong id="tPoolishFlour">570 g</strong></div>
-            <div class="ingredient"><span>Poolish-Wasser</span><strong id="tPoolishWater">570 g</strong></div>
-            <div class="ingredient"><span>Trockenhefe</span><strong id="tYeast">1,5 g</strong></div>
-            <div class="ingredient"><span>Honig</span><strong id="tHoney">9 g</strong></div>
-            <div class="ingredient"><span>Hauptteig-Mehl</span><strong id="tMainFlour">2.460 g</strong></div>
-            <div class="ingredient"><span>Hauptteig-Wasser</span><strong id="tMainWater">1.338 g</strong></div>
-            <div class="ingredient"><span>Salz</span><strong id="tSalt">78 g</strong></div>
+            <div class="recipe-title">Gesamtmenge <small id="recipeTotalLabel">für 7 Teiglinge</small></div>
+            <div class="ingredient"><span>Poolish-Mehl</span><strong id="tPoolishFlour">190 g</strong></div>
+            <div class="ingredient"><span>Poolish-Wasser</span><strong id="tPoolishWater">190 g</strong></div>
+            <div class="ingredient"><span>Trockenhefe</span><strong id="tYeast">0,5 g</strong></div>
+            <div class="ingredient"><span>Honig</span><strong id="tHoney">3 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Mehl</span><strong id="tMainFlour">810 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Wasser</span><strong id="tMainWater">440 g</strong></div>
+            <div class="ingredient"><span>Salz</span><strong id="tSalt">26 g</strong></div>
           </div>
 
           <div class="recipe-block">
-            <div class="recipe-title">Standardcharge <small>6 Teiglinge</small></div>
+            <div class="recipe-title">Grundrezept <small>1.000 g Gesamtmehl</small></div>
             <div class="ingredient"><span>Poolish-Mehl</span><strong>190 g</strong></div>
             <div class="ingredient"><span>Poolish-Wasser</span><strong>190 g</strong></div>
             <div class="ingredient"><span>Trockenhefe</span><strong>0,5 g</strong></div>
             <div class="ingredient"><span>Honig</span><strong>3 g</strong></div>
-            <div class="ingredient"><span>Hauptteig-Mehl</span><strong>820 g</strong></div>
-            <div class="ingredient"><span>Hauptteig-Wasser</span><strong>446 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Mehl</span><strong>810 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Wasser</span><strong>440 g</strong></div>
             <div class="ingredient"><span>Salz</span><strong>26 g</strong></div>
           </div>
         </div>
 
         <div class="batch-list" id="batchList"></div>
-        <p class="micro">Das ergibt ca. 63 % Hydration, 2,57 % Salz bezogen auf die Gesamtmehlmenge und rund 279 g Teig pro Pizza. Bei sehr kleinen Hefemengen ist eine Feinwaage sinnvoll.</p>
+        <p class="micro">Das Grundrezept verwendet exakt 1.000 g Mehl, 63 % Hydration und 2,6 % Salz. Daraus entstehen standardmäßig 7 Teiglinge à rund 237 g. Änderst du nur die Teiglingszahl, wird das Rezept proportional skaliert; die Anzahl bleibt immer ganzzahlig. Gibst du zusätzlich eine Masse vor, wird die Gesamtmenge exakt darauf gerechnet. Bei sehr kleinen Hefemengen ist eine Feinwaage sinnvoll.</p>
       </section>
 
       <section class="card section-card">
@@ -552,7 +608,7 @@
     </div>
 
     <footer>
-      PizzaPlan ist auf den hier optimierten Poolish-Ablauf ausgelegt. Kühlschrank ideal 3–4 °C, Ziel-Teigtemperatur nach dem Kneten 21–23 °C.
+      PizzaPlan ist auf den hier optimierten Poolish-Ablauf ausgelegt. Alle aktiven Arbeitsschritte werden automatisch in das Zeitfenster 07:00–22:00 gelegt. Kühlschrank ideal 3–4 °C, Ziel-Teigtemperatur nach dem Kneten 21–23 °C.
     </footer>
   </main>
 
@@ -571,16 +627,18 @@
 
   <script>
     const BASE = Object.freeze({
-      pizzas: 6,
+      balls: 7,
       poolishFlour: 190,
       poolishWater: 190,
       yeast: 0.5,
       honey: 3,
-      mainFlour: 820,
-      mainWater: 446,
+      mainFlour: 810,
+      mainWater: 440,
       salt: 26,
       batchMinutes: 20,
-      maxBatchPizzas: 6
+      maxBatchDough: 1700,
+      workStartHour: 7,
+      workEndHour: 22
     });
 
     const $ = (id) => document.getElementById(id);
@@ -609,28 +667,116 @@
       }).format(date).replace(',', ' ·');
     }
 
+    function fmtRange(start, end) {
+      if (start.toDateString() === end.toDateString()) {
+        const day = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }).format(start);
+        const times = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
+        return `${day} · ${times.format(start)}–${times.format(end)}`;
+      }
+      return `${fmtDate(start)} – ${fmtDate(end)}`;
+    }
+
     function addMinutes(date, minutes) {
       return new Date(date.getTime() + minutes * 60000);
     }
 
-    function localDateTimeValue(date) {
+    function hoursBetween(a, b) {
+      return (b.getTime() - a.getTime()) / 3600000;
+    }
+
+    function localDateValue(date) {
       const p = (n) => String(n).padStart(2, '0');
-      return `${date.getFullYear()}-${p(date.getMonth()+1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}`;
+      return `${date.getFullYear()}-${p(date.getMonth()+1)}-${p(date.getDate())}`;
     }
 
-    function getBatchSizes(count) {
-      const sizes = [];
-      let left = count;
-      while (left > 0) {
-        const size = Math.min(BASE.maxBatchPizzas, left);
-        sizes.push(size);
-        left -= size;
+    function localTimeValue(date) {
+      const p = (n) => String(n).padStart(2, '0');
+      return `${p(date.getHours())}:${p(date.getMinutes())}`;
+    }
+
+    function readBakeDateTime() {
+      const date = $('bakeDate').value;
+      const time = $('bakeClock').value;
+      if (!date || !time) return null;
+      const parsed = new Date(`${date}T${time}:00`);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function atTime(date, hour, minute = 0) {
+      const d = new Date(date);
+      d.setHours(hour, minute, 0, 0);
+      return d;
+    }
+
+    function previousDay(date) {
+      const d = new Date(date);
+      d.setDate(d.getDate() - 1);
+      return d;
+    }
+
+    function isWorkTime(date) {
+      const start = atTime(date, BASE.workStartHour, 0);
+      const end = atTime(date, BASE.workEndHour, 0);
+      return date >= start && date <= end;
+    }
+
+    // Für Arbeitsschritte, die notfalls früher stattfinden dürfen.
+    function latestWorkMomentAtOrBefore(target) {
+      if (isWorkTime(target)) return new Date(target);
+      const start = atTime(target, BASE.workStartHour, 0);
+      const end = atTime(target, BASE.workEndHour, 0);
+      if (target > end) return end;
+      return atTime(previousDay(target), BASE.workEndHour, 0);
+    }
+
+    // Plant einen zusammenhängenden Arbeitsblock möglichst nah am Idealzeitpunkt,
+    // aber vollständig zwischen 07:00 und 22:00 und vor dem nächsten Schritt.
+    function nearestWorkBlock(targetEnd, durationMinutes, upperBound) {
+      const candidates = [];
+      for (let offset = -2; offset <= 2; offset++) {
+        const d = new Date(targetEnd);
+        d.setDate(d.getDate() + offset);
+        const earliestEnd = addMinutes(atTime(d, BASE.workStartHour, 0), durationMinutes);
+        const latestEnd = atTime(d, BASE.workEndHour, 0);
+        let end = new Date(targetEnd);
+        end.setFullYear(d.getFullYear(), d.getMonth(), d.getDate());
+        if (end < earliestEnd) end = earliestEnd;
+        if (end > latestEnd) end = latestEnd;
+        const start = addMinutes(end, -durationMinutes);
+        if (start >= atTime(d, BASE.workStartHour, 0) && end <= latestEnd && end <= upperBound) {
+          candidates.push({ start, end });
+        }
       }
-      return sizes;
+      candidates.sort((a, b) => Math.abs(a.end - targetEnd) - Math.abs(b.end - targetEnd));
+      return candidates[0];
     }
 
-    function ingredientsFor(pizzas) {
-      const f = pizzas / BASE.pizzas;
+    // Für das Herausnehmen zur warmen Stückgare darf bei frühem Backen auch auf 07:00 nach hinten geschoben werden.
+    function nearestWorkMomentBefore(target, upperBound) {
+      if (isWorkTime(target) && target <= upperBound) return new Date(target);
+      const candidates = [];
+      for (let offset = -1; offset <= 1; offset++) {
+        const d = new Date(target);
+        d.setDate(d.getDate() + offset);
+        candidates.push(atTime(d, BASE.workStartHour, 0));
+        candidates.push(atTime(d, BASE.workEndHour, 0));
+      }
+      return candidates
+        .filter(d => d <= upperBound)
+        .sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0];
+    }
+
+    function totalDough(i) {
+      return i.poolishFlour + i.poolishWater + i.yeast + i.honey + i.mainFlour + i.mainWater + i.salt;
+    }
+
+    const BASE_DOUGH = totalDough(BASE);
+    const AUTO_BALL_MASS = BASE_DOUGH / BASE.balls;
+
+    function ingredientsFor(count, requestedBallMass = null) {
+      const ballMass = requestedBallMass || AUTO_BALL_MASS;
+      const targetDough = count * ballMass;
+      const f = targetDough / BASE_DOUGH;
       return {
         poolishFlour: BASE.poolishFlour * f,
         poolishWater: BASE.poolishWater * f,
@@ -642,8 +788,13 @@
       };
     }
 
-    function totalDough(i) {
-      return i.poolishFlour + i.poolishWater + i.yeast + i.honey + i.mainFlour + i.mainWater + i.salt;
+    function getBatchSizes(count, requestedBallMass = null) {
+      const effectiveBallMass = requestedBallMass || AUTO_BALL_MASS;
+      const maxBallsPerBatch = Math.max(1, Math.floor(BASE.maxBatchDough / effectiveBallMass));
+      const batchCount = Math.ceil(count / maxBallsPerBatch);
+      const small = Math.floor(count / batchCount);
+      const extra = count % batchCount;
+      return Array.from({ length: batchCount }, (_, i) => small + (i < extra ? 1 : 0));
     }
 
     function setDefaultBakeTime() {
@@ -651,19 +802,20 @@
       const d = new Date(now);
       d.setDate(d.getDate() + 2);
       d.setHours(12, 0, 0, 0);
-      $('bakeTime').value = localDateTimeValue(d);
+      $('bakeDate').value = localDateValue(d);
+      $('bakeClock').value = localTimeValue(d);
     }
 
-    function renderRecipe(count, batchSizes) {
-      const total = ingredientsFor(count);
+    function renderRecipe(count, batchSizes, requestedBallMass) {
+      const effectiveBallMass = requestedBallMass || AUTO_BALL_MASS;
+      const total = ingredientsFor(count, requestedBallMass);
       const dough = totalDough(total);
-      const perBall = dough / count;
 
       $('statPizzas').textContent = count;
       $('statBatches').textContent = batchSizes.length;
-      $('statBall').textContent = `${Math.round(perBall)} g`;
+      $('statBall').textContent = `${Math.round(dough / count)} g${requestedBallMass ? '' : ' · auto'}`;
       $('statTotal').textContent = fmtKg(dough);
-      $('recipeTotalLabel').textContent = `für ${count} ${count === 1 ? 'Pizza' : 'Pizzen'}`;
+      $('recipeTotalLabel').textContent = `für ${count} ${count === 1 ? 'Teigling' : 'Teiglinge'}`;
 
       $('tPoolishFlour').textContent = fmtG(total.poolishFlour);
       $('tPoolishWater').textContent = fmtG(total.poolishWater);
@@ -676,64 +828,99 @@
       const batchList = $('batchList');
       batchList.innerHTML = '';
       batchSizes.forEach((size, idx) => {
+        const ing = ingredientsFor(size, effectiveBallMass);
+        const flour = ing.poolishFlour + ing.mainFlour;
         const chip = document.createElement('span');
         chip.className = 'batch-chip';
-        if (size === 6) {
-          chip.textContent = `Charge ${idx + 1}: 6 × Standardrezept`;
-        } else {
-          const ing = ingredientsFor(size);
-          chip.textContent = `Charge ${idx + 1}: ${size} Teiglinge · ${Math.round(totalDough(ing))} g Teig`;
-        }
+        chip.textContent = `Charge ${idx + 1}: ${size} Teiglinge · ${Math.round(flour)} g Mehl · ${Math.round(totalDough(ing))} g Teig`;
         batchList.appendChild(chip);
       });
     }
 
-    function renderTimeline(bake, batchSizes) {
+    function renderTimeline(bake, batchSizes, ballMass) {
       const batchCount = batchSizes.length;
-      const ball = addMinutes(bake, -300);          // T - 5 h
-      const roomProof = addMinutes(bake, -180);     // T - 3 h
-      const preheat = addMinutes(bake, -60);        // T - 1 h
-      const stockFridge = addMinutes(bake, -1170);  // T - 19 h 30
-      const mixStart = addMinutes(stockFridge, -(batchCount * BASE.batchMinutes));
-      const poolishFridge = addMinutes(mixStart, -1290); // 21 h 30 before mixing
-      const poolishStart = addMinutes(poolishFridge, -40);
+      const warnings = [];
+
+      const idealRoomProof = addMinutes(bake, -180);
+      const roomProof = nearestWorkMomentBefore(idealRoomProof, bake);
+
+      const idealBall = addMinutes(roomProof, -120);
+      const ball = latestWorkMomentAtOrBefore(idealBall);
+
+      const idealStockEnd = addMinutes(ball, -870); // ca. 14,5 h kalte Stockgare
+      const mixing = nearestWorkBlock(idealStockEnd, batchCount * BASE.batchMinutes, addMinutes(ball, -240));
+      const stockFridge = mixing.end;
+      const mixStart = mixing.start;
+
+      const idealPoolishFridge = addMinutes(mixStart, -1290); // ca. 21,5 h Poolish kalt
+      const poolishBlock = nearestWorkBlock(idealPoolishFridge, 40, addMinutes(mixStart, -600));
+      const poolishStart = poolishBlock.start;
+      const poolishFridge = poolishBlock.end;
+
+      const idealPreheat = addMinutes(bake, -60);
+      const preheat = nearestWorkMomentBefore(idealPreheat, bake);
+
+      const poolishColdHours = hoursBetween(poolishFridge, mixStart);
+      const stockHours = hoursBetween(stockFridge, ball);
+      const coldBallHours = hoursBetween(ball, roomProof);
+      const warmBallHours = hoursBetween(roomProof, bake);
+      const preheatHours = hoursBetween(preheat, bake);
+
+      const shifted = [
+        Math.abs(poolishFridge - idealPoolishFridge),
+        Math.abs(stockFridge - idealStockEnd),
+        Math.abs(ball - idealBall),
+        Math.abs(roomProof - idealRoomProof),
+        Math.abs(preheat - idealPreheat)
+      ].some(ms => ms > 60000);
+
+      if (shifted) {
+        warnings.push('Der Ablauf wurde automatisch auf dein Arbeitsfenster 07:00–22:00 angepasst. Passive Kühlphasen werden dafür bei Bedarf passend verlängert oder verkürzt.');
+      }
+      if (warmBallHours < 2) warnings.push(`Die warme Stückgare ist mit ${roundTo(warmBallHours, 1).toLocaleString('de-DE')} h recht kurz. Für diesen sehr frühen Backzeitpunkt die Teiglinge genau beobachten und möglichst nicht eiskalt verarbeiten.`);
+      if (warmBallHours > 4.5) warnings.push(`Die warme Stückgare ist mit ${roundTo(warmBallHours, 1).toLocaleString('de-DE')} h lang. Kühl lagern, bis die Teiglinge wirklich warm gehen sollen, und Überreife vermeiden.`);
+      if (poolishColdHours > 30) warnings.push(`Der Poolish liegt rund ${roundTo(poolishColdHours, 1).toLocaleString('de-DE')} h kalt. Kühlschrank wirklich bei 3–4 °C halten.`);
+      if (poolishColdHours < 18) warnings.push(`Die kalte Poolish-Reife ist mit ${roundTo(poolishColdHours, 1).toLocaleString('de-DE')} h relativ kurz. Der Plan funktioniert, entwickelt aber etwas weniger Aroma.`);
+      if (stockHours > 20) warnings.push(`Die kalte Stockgare ist mit ${roundTo(stockHours, 1).toLocaleString('de-DE')} h lang. Besonders auf 3–4 °C und maximal etwa +50–70 % Volumenzunahme achten.`);
+      if (stockHours < 10) warnings.push(`Die kalte Stockgare ist mit ${roundTo(stockHours, 1).toLocaleString('de-DE')} h relativ kurz. Wenn möglich einen etwas späteren Backzeitpunkt wählen.`);
+      if (preheatHours > 2.5) warnings.push('Der gewählte Backzeitpunkt erfordert sehr frühes Vorheizen. Für einen Pizzaofen ist ein Backstart ab etwa 08:00 Uhr praktischer.');
 
       const steps = [
         {
-          icon: '🥣', time: poolishStart, title: 'Poolish ansetzen',
-          text: `Je Maschinencharge separat ansetzen. 190 g Mehl + 190 g Wasser + 0,5 g Trockenhefe + 3 g Honig für eine 6er-Charge. Abgedeckt ca. 40 Minuten bei 20–22 °C anspringen lassen.`
+          icon: '🥣', time: fmtRange(poolishStart, poolishFridge), title: 'Poolish ansetzen & anspringen lassen',
+          text: `Poolish für alle Chargen separat ansetzen. Das Grundverhältnis beträgt je 1.000 g Gesamtmehl: 190 g Poolish-Mehl + 190 g Wasser + 0,5 g Trockenhefe + 3 g Honig. Rund 40 Minuten bei 20–22 °C stehen lassen.`
         },
         {
-          icon: '❄️', time: poolishFridge, title: 'Poolish kalt stellen',
-          text: `In den Kühlschrank bei 3–4 °C. Bis zum Hauptteig rund 21½ Stunden kalt reifen lassen.`
+          icon: '❄️', time: fmtDate(poolishFridge), title: 'Poolish kalt stellen',
+          text: `Abgedeckt bei 3–4 °C lagern. Bis zum Hauptteig sind in diesem Plan etwa ${roundTo(poolishColdHours, 1).toLocaleString('de-DE')} Stunden kalte Poolish-Reife vorgesehen.`
         },
         {
-          icon: '🌀', time: mixStart, title: 'Hauptteige herstellen',
-          text: `${batchCount} ${batchCount === 1 ? 'Charge' : 'Chargen'} nacheinander, je ca. ${BASE.batchMinutes} Minuten einplanen. Kaltes Wasser verwenden und nach dem Kneten 21–23 °C Teigtemperatur anstreben. Jede fertige Charge 10–20 Minuten entspannen lassen, einmal straffen/falten.`
+          icon: '🌀', time: fmtRange(mixStart, stockFridge), title: 'Hauptteige herstellen',
+          text: `${batchCount} ${batchCount === 1 ? 'Charge' : 'Chargen'} nacheinander, je ca. ${BASE.batchMinutes} Minuten. Kaltes Wasser verwenden; Ziel-Teigtemperatur nach dem Kneten 21–23 °C. Jede fertige Charge kurz entspannen lassen und einmal straffen/falten.`
         },
         {
-          icon: '🧊', time: stockFridge, title: 'Kalte Stockgare',
-          text: `Teige als große Ballen abgedeckt bei 3–4 °C lagern. Nicht auf Verdopplung warten: bis zum Portionieren sind ungefähr +50–70 % Volumen das Ziel. Wenn der Teig früher stark aufgeht, den nächsten Schritt vorziehen.`
+          icon: '🧊', time: fmtDate(stockFridge), title: 'Kalte Stockgare starten',
+          text: `Teige als große Ballen abgedeckt bei 3–4 °C lagern. Geplant sind etwa ${roundTo(stockHours, 1).toLocaleString('de-DE')} Stunden. Nicht auf Verdopplung warten: +50–70 % Volumen reichen. Bei deutlich stärkerem Wachstum früher portionieren.`
         },
         {
-          icon: '⚪', time: ball, title: 'Teiglinge rundwirken',
-          text: `In ${batchSizes.reduce((a,b) => a+b,0)} Teiglinge à ca. 279 g teilen, sauber rundwirken und mit Abstand in geschlossene Teigboxen setzen. Danach zunächst weiter kühl bei 3–4 °C lagern.`
+          icon: '⚪', time: fmtDate(ball), title: 'Teiglinge portionieren & rundwirken',
+          text: `In genau ${batchSizes.reduce((a,b) => a+b,0)} Teiglinge à ca. ${Math.round(ballMass)} g teilen. Sauber rundwirken und mit Abstand in geschlossene Teigboxen setzen. Danach noch etwa ${roundTo(coldBallHours, 1).toLocaleString('de-DE')} Stunden bei 3–4 °C halten.`
         },
         {
-          icon: '🌡️', time: roomProof, title: 'Warme Stückgare starten',
-          text: `Teigboxen aus der Kühlung nehmen und ca. 3 Stunden bei 20–22 °C akklimatisieren. Bei über 24 °C eher nur 2–2½ Stunden warm stehen lassen oder länger in einer Kühlbox halten.`
+          icon: '🌡️', time: fmtDate(roomProof), title: 'Warme Stückgare starten',
+          text: `Teigboxen aus der Kühlung nehmen. Bis zum Backstart bleiben etwa ${roundTo(warmBallHours, 1).toLocaleString('de-DE')} Stunden bei idealerweise 20–22 °C. Bei über 24 °C später herausnehmen oder länger in einer Kühlbox halten.`
         },
         {
-          icon: '🔥', time: preheat, title: 'Ofen vorheizen',
-          text: `Mindestens 60 Minuten einplanen. Pizzaofen möglichst windgeschützt betreiben; als Ziel für den Stein etwa 400–430 °C. Haushaltsbackofen: maximale Temperatur mit Stein/Stahl und ausreichend Vorheizzeit.`
+          icon: '🔥', time: fmtDate(preheat), title: 'Ofen vorheizen',
+          text: `Pizzaofen möglichst windgeschützt betreiben. Ziel für den Stein etwa 400–430 °C. Haushaltsbackofen: maximale Temperatur mit Stein/Stahl. Geplante Vorheizzeit: ca. ${roundTo(preheatHours, 1).toLocaleString('de-DE')} Stunden.`
         },
         {
-          icon: '🍕', time: bake, title: 'Backstart',
-          text: `Teiglinge einzeln entnehmen. Sie sollten weich und luftig sein, aber noch Spannung haben. Mitte nicht papierdünn ausziehen und bei niedrigerer Ofentemperatur den Belag eher sparsam halten.`
+          icon: '🍕', time: fmtDate(bake), title: 'Backstart',
+          text: `Teiglinge einzeln entnehmen. Sie sollen weich und luftig sein, aber noch Spannung haben. Mitte nicht papierdünn ausziehen; bei geringerer Ofentemperatur Belag eher sparsam halten.`
         }
       ];
 
-      $('timelineSubtitle').textContent = `Backstart ${fmtDate(bake)} · ${batchCount} ${batchCount === 1 ? 'Maschinencharge' : 'Maschinenchargen'}`;
+      $('timelineSubtitle').textContent = `Backstart ${fmtDate(bake)} · ${batchCount} ${batchCount === 1 ? 'Maschinencharge' : 'Maschinenchargen'} · Arbeitsfenster 07:00–22:00`;
       const timeline = $('timeline');
       timeline.innerHTML = '';
 
@@ -743,7 +930,7 @@
         node.innerHTML = `
           <div class="dot" aria-hidden="true">${step.icon}</div>
           <div class="step-main">
-            <div class="step-time">${fmtDate(step.time)}</div>
+            <div class="step-time">${step.time}</div>
             <div class="step-title">${step.title}</div>
             <div class="step-text">${step.text}</div>
           </div>`;
@@ -752,26 +939,39 @@
 
       const hoursUntilPoolish = (poolishStart.getTime() - Date.now()) / 3600000;
       if (hoursUntilPoolish < -0.25) {
-        notice.style.display = 'block';
         const lateBy = Math.abs(hoursUntilPoolish);
-        notice.textContent = `Der optimale Startpunkt liegt bereits etwa ${lateBy < 1 ? Math.round(lateBy * 60) + ' Minuten' : roundTo(lateBy, 1).toLocaleString('de-DE') + ' Stunden'} zurück. Für dieses optimierte Rezept am besten einen späteren Backzeitpunkt wählen.`;
+        warnings.unshift(`Der geplante Poolish-Start liegt bereits etwa ${lateBy < 1 ? Math.round(lateBy * 60) + ' Minuten' : roundTo(lateBy, 1).toLocaleString('de-DE') + ' Stunden'} zurück. Wähle einen späteren Backzeitpunkt.`);
+      }
+
+      if (warnings.length) {
+        notice.style.display = 'block';
+        notice.innerHTML = warnings.map(w => `• ${w}`).join('<br>');
       } else {
         notice.style.display = 'none';
+        notice.textContent = '';
       }
     }
 
     function calculate() {
-      const bakeValue = $('bakeTime').value;
-      const count = parseInt($('pizzaCount').value, 10);
-      if (!bakeValue || !Number.isFinite(count) || count < 1) return;
+      const bake = readBakeDateTime();
+      const countValue = Number($('pizzaCount').value);
+      const count = Math.round(countValue);
+      const rawBallMass = $('ballMass').value.trim();
+      const requestedBallMass = rawBallMass === '' ? null : Number(rawBallMass);
 
-      const bake = new Date(bakeValue);
-      const batchSizes = getBatchSizes(count);
-      renderRecipe(count, batchSizes);
-      renderTimeline(bake, batchSizes);
+      if (!bake || !Number.isInteger(count) || count < 1) return;
+      if (countValue !== count) $('pizzaCount').value = String(count);
+      if (requestedBallMass !== null && (!Number.isFinite(requestedBallMass) || requestedBallMass < 180 || requestedBallMass > 350)) return;
+
+      const batchSizes = getBatchSizes(count, requestedBallMass);
+      const effectiveBallMass = requestedBallMass || AUTO_BALL_MASS;
+      renderRecipe(count, batchSizes, requestedBallMass);
+      renderTimeline(bake, batchSizes, effectiveBallMass);
       results.classList.add('visible');
-      localStorage.setItem('pizzaPlan.lastBake', bakeValue);
-      localStorage.setItem('pizzaPlan.lastCount', String(count));
+      localStorage.setItem('pizzaPlan.v12.lastBakeDate', $('bakeDate').value);
+      localStorage.setItem('pizzaPlan.v12.lastBakeClock', $('bakeClock').value);
+      localStorage.setItem('pizzaPlan.v12.lastCount', String(count));
+      localStorage.setItem('pizzaPlan.v12.lastBallMass', rawBallMass);
     }
 
     form.addEventListener('submit', (e) => {
@@ -780,11 +980,10 @@
       setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     });
 
-    $('pizzaCount').addEventListener('change', () => {
-      if (results.classList.contains('visible')) calculate();
-    });
-    $('bakeTime').addEventListener('change', () => {
-      if (results.classList.contains('visible')) calculate();
+    ['pizzaCount', 'ballMass', 'bakeDate', 'bakeClock'].forEach(id => {
+      $(id).addEventListener('change', () => {
+        if (results.classList.contains('visible')) calculate();
+      });
     });
 
     const installSheet = $('installSheet');
@@ -794,10 +993,18 @@
       if (e.target === installSheet) installSheet.classList.remove('open');
     });
 
-    const savedBake = localStorage.getItem('pizzaPlan.lastBake');
-    const savedCount = localStorage.getItem('pizzaPlan.lastCount');
-    if (savedBake) $('bakeTime').value = savedBake; else setDefaultBakeTime();
+    const savedBakeDate = localStorage.getItem('pizzaPlan.v12.lastBakeDate');
+    const savedBakeClock = localStorage.getItem('pizzaPlan.v12.lastBakeClock');
+    const savedCount = localStorage.getItem('pizzaPlan.v12.lastCount');
+    const savedBallMass = localStorage.getItem('pizzaPlan.v12.lastBallMass');
+    if (savedBakeDate && savedBakeClock) {
+      $('bakeDate').value = savedBakeDate;
+      $('bakeClock').value = savedBakeClock;
+    } else {
+      setDefaultBakeTime();
+    }
     if (savedCount) $('pizzaCount').value = savedCount;
+    if (savedBallMass !== null) $('ballMass').value = savedBallMass;
 
     calculate();
 

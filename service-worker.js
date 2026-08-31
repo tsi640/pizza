@@ -1,4 +1,4 @@
-const CACHE = 'pizzaplan-v1.0.1';
+const CACHE = 'pizzaplan-v1.2.0';
 const ASSETS = [
   './',
   './index.html',
