@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#9C2F22" />
   <meta name="color-scheme" content="light" />
-  <meta name="description" content="PizzaPlan erstellt aus Backzeitpunkt und Menge einen optimierten Pizza-Teig-Zeitplan mit Poolish, kalter Stockgare und kontrollierter Stückgare." />
+  <meta name="description" content="PizzaPlan erstellt aus Backzeitpunkt und Menge einen optimierten Pizza-Teig-Zeitplan nach dem Ursprungsrezept: Poolish, kurze Stockgare und etwa 2 Stunden Stückgare." />
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -220,10 +220,18 @@
       appearance: none;
     }
 
+    input[type="date"],
+    input[type="time"] {
+      text-align: center;
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
     input[type="date"]::-webkit-date-and-time-value,
     input[type="time"]::-webkit-date-and-time-value {
+      width: 100%;
       min-width: 0;
-      text-align: left;
+      text-align: center;
     }
 
     input:focus {
@@ -510,7 +518,7 @@
         <img src="./icon-192.png" alt="PizzaPlan Icon" />
         <div>
           <h1>PizzaPlan</h1>
-          <p>Poolish · 63 % Hydration · kontrollierte Gare</p>
+          <p>Poolish · 64,5 % Hydration · 16 h+ kalt</p>
         </div>
       </div>
       <button class="install-btn" id="installBtn" type="button">App installieren</button>
@@ -519,7 +527,7 @@
     <section class="card hero">
       <div class="hero-kicker">🍕 OPTIMIERTER ABLAUF</div>
       <h2>Wann soll die erste Pizza in den Ofen?</h2>
-      <p class="lead">Backzeitpunkt und gewünschte Anzahl ganzer Teiglinge eingeben. Die Teiglingsmasse ist optional – ohne Vorgabe wird sie automatisch aus dem 1-kg-Grundrezept abgeleitet.</p>
+      <p class="lead">Backzeitpunkt und gewünschte Anzahl ganzer Teiglinge eingeben. PizzaPlan plant rückwärts nach deinem Ursprungsrezept: 1 Stunde Poolish bei Raumtemperatur, mindestens 16 Stunden kalt, Hauptteig rund 3 Stunden vor dem Backen und etwa 2 Stunden Stückgare.</p>
 
       <form id="plannerForm">
         <div class="form-grid">
@@ -551,43 +559,43 @@
         <div class="section-head">
           <div>
             <h3>Rezept</h3>
-            <p>Grundrezept: exakt 1.000 g Mehl · 7 Teiglinge bei automatischer Masse</p>
+            <p>Ursprungsrezept auf exakt 1.000 g Mehl skaliert · standardmäßig 7 Teiglinge</p>
           </div>
         </div>
 
         <div class="stat-grid">
           <div class="stat"><span>Teiglinge</span><strong id="statPizzas">7</strong></div>
           <div class="stat"><span>Chargen</span><strong id="statBatches">1</strong></div>
-          <div class="stat"><span>je Teigling</span><strong id="statBall">237 g</strong></div>
+          <div class="stat"><span>je Teigling</span><strong id="statBall">240 g</strong></div>
           <div class="stat"><span>Gesamtteig</span><strong id="statTotal">1,66 kg</strong></div>
         </div>
 
         <div class="recipe-grid">
           <div class="recipe-block">
             <div class="recipe-title">Gesamtmenge <small id="recipeTotalLabel">für 7 Teiglinge</small></div>
-            <div class="ingredient"><span>Poolish-Mehl</span><strong id="tPoolishFlour">190 g</strong></div>
-            <div class="ingredient"><span>Poolish-Wasser</span><strong id="tPoolishWater">190 g</strong></div>
-            <div class="ingredient"><span>Trockenhefe</span><strong id="tYeast">0,5 g</strong></div>
-            <div class="ingredient"><span>Honig</span><strong id="tHoney">3 g</strong></div>
-            <div class="ingredient"><span>Hauptteig-Mehl</span><strong id="tMainFlour">810 g</strong></div>
-            <div class="ingredient"><span>Hauptteig-Wasser</span><strong id="tMainWater">440 g</strong></div>
+            <div class="ingredient"><span>Poolish-Mehl</span><strong id="tPoolishFlour">194 g</strong></div>
+            <div class="ingredient"><span>Poolish-Wasser</span><strong id="tPoolishWater">194 g</strong></div>
+            <div class="ingredient"><span>Trockenhefe</span><strong id="tYeast">3,2 g</strong></div>
+            <div class="ingredient"><span>Honig</span><strong id="tHoney">3,2 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Mehl</span><strong id="tMainFlour">806 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Wasser</span><strong id="tMainWater">451 g</strong></div>
             <div class="ingredient"><span>Salz</span><strong id="tSalt">26 g</strong></div>
           </div>
 
           <div class="recipe-block">
             <div class="recipe-title">Grundrezept <small>1.000 g Gesamtmehl</small></div>
-            <div class="ingredient"><span>Poolish-Mehl</span><strong>190 g</strong></div>
-            <div class="ingredient"><span>Poolish-Wasser</span><strong>190 g</strong></div>
-            <div class="ingredient"><span>Trockenhefe</span><strong>0,5 g</strong></div>
-            <div class="ingredient"><span>Honig</span><strong>3 g</strong></div>
-            <div class="ingredient"><span>Hauptteig-Mehl</span><strong>810 g</strong></div>
-            <div class="ingredient"><span>Hauptteig-Wasser</span><strong>440 g</strong></div>
+            <div class="ingredient"><span>Poolish-Mehl</span><strong>194 g</strong></div>
+            <div class="ingredient"><span>Poolish-Wasser</span><strong>194 g</strong></div>
+            <div class="ingredient"><span>Trockenhefe</span><strong>3,2 g</strong></div>
+            <div class="ingredient"><span>Honig</span><strong>3,2 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Mehl</span><strong>806 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Wasser</span><strong>451 g</strong></div>
             <div class="ingredient"><span>Salz</span><strong>26 g</strong></div>
           </div>
         </div>
 
         <div class="batch-list" id="batchList"></div>
-        <p class="micro">Das Grundrezept verwendet exakt 1.000 g Mehl, 63 % Hydration und 2,6 % Salz. Daraus entstehen standardmäßig 7 Teiglinge à rund 237 g. Änderst du nur die Teiglingszahl, wird das Rezept proportional skaliert; die Anzahl bleibt immer ganzzahlig. Gibst du zusätzlich eine Masse vor, wird die Gesamtmenge exakt darauf gerechnet. Bei sehr kleinen Hefemengen ist eine Feinwaage sinnvoll.</p>
+        <p class="micro">Das Grundrezept ist proportional aus deinem ursprünglichen Rezept auf exakt 1.000 g Gesamtmehl skaliert: rund 19,4 % des Mehls liegen im Poolish, die Hydration beträgt 64,5 % und Salz rund 2,6 %. Daraus entstehen standardmäßig 7 Teiglinge à rund 240 g. Änderst du nur die Teiglingszahl, wird das Rezept proportional skaliert; die Anzahl bleibt immer ganzzahlig. Gibst du zusätzlich eine Masse vor, wird die Gesamtmenge exakt auf Anzahl × Wunschmasse gerechnet.</p>
       </section>
 
       <section class="card section-card">
@@ -601,14 +609,14 @@
         <div class="timeline" id="timeline"></div>
 
         <div class="guardrail">
-          <strong>Wichtiger als die Uhr: der Teig.</strong>
-          In der kalten Stockgare nicht auf Verdopplung warten. Ziel sind etwa <b>+50–70 % Volumen</b>. Wenn der Teig deutlich darüber liegt, früher portionieren. Die Teiglinge sollen weich und luftig sein, aber noch als einzelne Kugeln stehen und nicht in der Box zerfließen.
+          <strong>Die lange Reife steckt im Poolish.</strong>
+          Anders als bei deinem letzten Ablauf ist keine lange kalte Stockgare vorgesehen. Nach dem Hauptteig folgen nur etwa <b>10 Minuten Ruhe + 30 Minuten kurze Stockgare</b>, danach rund <b>2 Stunden Stückgare</b> bei 20–22 °C. So soll der Hauptteig nicht erneut überreif werden.
         </div>
       </section>
     </div>
 
     <footer>
-      PizzaPlan ist auf den hier optimierten Poolish-Ablauf ausgelegt. Alle aktiven Arbeitsschritte werden automatisch in das Zeitfenster 07:00–22:00 gelegt. Kühlschrank ideal 3–4 °C, Ziel-Teigtemperatur nach dem Kneten 21–23 °C.
+      PizzaPlan folgt dem Prinzip deines Ursprungsrezepts: 1 h Poolish bei Raumtemperatur, mindestens 16 h bei 3–4 °C, kurze Stockgare und ca. 2 h Stückgare. Aktive Teigarbeit wird nur zwischen 07:00 und 22:00 geplant.
     </footer>
   </main>
 
@@ -628,14 +636,18 @@
   <script>
     const BASE = Object.freeze({
       balls: 7,
-      poolishFlour: 190,
-      poolishWater: 190,
-      yeast: 0.5,
-      honey: 3,
-      mainFlour: 810,
-      mainWater: 440,
+      poolishFlour: 194,
+      poolishWater: 194,
+      yeast: 3.2,
+      honey: 3.2,
+      mainFlour: 806,
+      mainWater: 451,
       salt: 26,
       batchMinutes: 20,
+      postMixMinutes: 40,      // 10 min Ruhe + Formen/Falten + 30 min kurze Stockgare
+      pieceProofMinutes: 120,  // Ursprungsrezept: ca. 2 h
+      poolishRoomMinutes: 60,  // Ursprungsrezept: 1 h bei Raumtemperatur
+      poolishColdMinMinutes: 960, // mindestens 16 h
       maxBatchDough: 1700,
       workStartHour: 7,
       workEndHour: 22
@@ -708,62 +720,26 @@
       return d;
     }
 
-    function previousDay(date) {
-      const d = new Date(date);
-      d.setDate(d.getDate() - 1);
-      return d;
-    }
-
     function isWorkTime(date) {
       const start = atTime(date, BASE.workStartHour, 0);
       const end = atTime(date, BASE.workEndHour, 0);
       return date >= start && date <= end;
     }
 
-    // Für Arbeitsschritte, die notfalls früher stattfinden dürfen.
-    function latestWorkMomentAtOrBefore(target) {
-      if (isWorkTime(target)) return new Date(target);
-      const start = atTime(target, BASE.workStartHour, 0);
-      const end = atTime(target, BASE.workEndHour, 0);
-      if (target > end) return end;
-      return atTime(previousDay(target), BASE.workEndHour, 0);
-    }
-
-    // Plant einen zusammenhängenden Arbeitsblock möglichst nah am Idealzeitpunkt,
-    // aber vollständig zwischen 07:00 und 22:00 und vor dem nächsten Schritt.
-    function nearestWorkBlock(targetEnd, durationMinutes, upperBound) {
-      const candidates = [];
-      for (let offset = -2; offset <= 2; offset++) {
+    // Letzter vollständiger Arbeitsblock, der spätestens am Ziel endet.
+    // Dadurch wird eine zu frühe Poolish-Zeit nicht in die Nacht geschoben,
+    // sondern auf den Vorabend verlegt und die kalte Reife verlängert.
+    function latestWorkBlockEndingAtOrBefore(targetEnd, durationMinutes) {
+      for (let daysBack = 0; daysBack < 7; daysBack++) {
         const d = new Date(targetEnd);
-        d.setDate(d.getDate() + offset);
-        const earliestEnd = addMinutes(atTime(d, BASE.workStartHour, 0), durationMinutes);
-        const latestEnd = atTime(d, BASE.workEndHour, 0);
-        let end = new Date(targetEnd);
-        end.setFullYear(d.getFullYear(), d.getMonth(), d.getDate());
-        if (end < earliestEnd) end = earliestEnd;
-        if (end > latestEnd) end = latestEnd;
+        d.setDate(d.getDate() - daysBack);
+        const dayStart = atTime(d, BASE.workStartHour, 0);
+        const dayEnd = atTime(d, BASE.workEndHour, 0);
+        let end = daysBack === 0 ? new Date(Math.min(targetEnd.getTime(), dayEnd.getTime())) : dayEnd;
         const start = addMinutes(end, -durationMinutes);
-        if (start >= atTime(d, BASE.workStartHour, 0) && end <= latestEnd && end <= upperBound) {
-          candidates.push({ start, end });
-        }
+        if (start >= dayStart && end <= dayEnd) return { start, end };
       }
-      candidates.sort((a, b) => Math.abs(a.end - targetEnd) - Math.abs(b.end - targetEnd));
-      return candidates[0];
-    }
-
-    // Für das Herausnehmen zur warmen Stückgare darf bei frühem Backen auch auf 07:00 nach hinten geschoben werden.
-    function nearestWorkMomentBefore(target, upperBound) {
-      if (isWorkTime(target) && target <= upperBound) return new Date(target);
-      const candidates = [];
-      for (let offset = -1; offset <= 1; offset++) {
-        const d = new Date(target);
-        d.setDate(d.getDate() + offset);
-        candidates.push(atTime(d, BASE.workStartHour, 0));
-        candidates.push(atTime(d, BASE.workEndHour, 0));
-      }
-      return candidates
-        .filter(d => d <= upperBound)
-        .sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0];
+      return null;
     }
 
     function totalDough(i) {
@@ -820,7 +796,7 @@
       $('tPoolishFlour').textContent = fmtG(total.poolishFlour);
       $('tPoolishWater').textContent = fmtG(total.poolishWater);
       $('tYeast').textContent = fmtG(total.yeast, true);
-      $('tHoney').textContent = fmtG(total.honey, total.honey < 10);
+      $('tHoney').textContent = fmtG(total.honey, true);
       $('tMainFlour').textContent = fmtG(total.mainFlour);
       $('tMainWater').textContent = fmtG(total.mainWater);
       $('tSalt').textContent = fmtG(total.salt);
@@ -840,87 +816,93 @@
     function renderTimeline(bake, batchSizes, ballMass) {
       const batchCount = batchSizes.length;
       const warnings = [];
+      const count = batchSizes.reduce((a, b) => a + b, 0);
 
-      const idealRoomProof = addMinutes(bake, -180);
-      const roomProof = nearestWorkMomentBefore(idealRoomProof, bake);
+      // Originalprinzip: ca. 2 h Stückgare. Für mehrere Maschinenchargen
+      // beginnt die Hauptteigherstellung entsprechend früher.
+      const ballTime = addMinutes(bake, -BASE.pieceProofMinutes);
+      const mainPrepMinutes = batchCount * BASE.batchMinutes + BASE.postMixMinutes;
+      const mainStart = addMinutes(ballTime, -mainPrepMinutes);
+      const mixingEnd = addMinutes(mainStart, batchCount * BASE.batchMinutes);
+      const tenMinuteRestEnd = addMinutes(mixingEnd, 10);
+      const stockStart = tenMinuteRestEnd;
+      const stockEnd = ballTime;
 
-      const idealBall = addMinutes(roomProof, -120);
-      const ball = latestWorkMomentAtOrBefore(idealBall);
+      const activeTimesFeasible = isWorkTime(mainStart) && isWorkTime(ballTime);
+      if (!activeTimesFeasible) {
+        warnings.push(`Mit ${batchCount} ${batchCount === 1 ? 'Maschinencharge' : 'Maschinenchargen'} lässt sich der gewählte Backzeitpunkt nicht vollständig nach dem Ursprungsablauf innerhalb 07:00–22:00 vorbereiten. Wähle einen späteren Backstart; für diese Menge wäre etwa ${new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'}).format(addMinutes(atTime(bake, BASE.workStartHour), mainPrepMinutes + BASE.pieceProofMinutes))} Uhr oder später ideal.`);
+      }
 
-      const idealStockEnd = addMinutes(ball, -870); // ca. 14,5 h kalte Stockgare
-      const mixing = nearestWorkBlock(idealStockEnd, batchCount * BASE.batchMinutes, addMinutes(ball, -240));
-      const stockFridge = mixing.end;
-      const mixStart = mixing.start;
-
-      const idealPoolishFridge = addMinutes(mixStart, -1290); // ca. 21,5 h Poolish kalt
-      const poolishBlock = nearestWorkBlock(idealPoolishFridge, 40, addMinutes(mixStart, -600));
+      // Poolish: exakt 1 h Raumtemperatur, anschließend mindestens 16 h kalt.
+      // Falls der rechnerische Ansatz nachts läge, wird auf den letzten möglichen
+      // Arbeitsblock am Vorabend vorgezogen. Die Kühlschrankzeit wird dann länger.
+      const latestPoolishFridge = addMinutes(mainStart, -BASE.poolishColdMinMinutes);
+      const poolishBlock = latestWorkBlockEndingAtOrBefore(latestPoolishFridge, BASE.poolishRoomMinutes);
       const poolishStart = poolishBlock.start;
       const poolishFridge = poolishBlock.end;
+      const poolishColdHours = hoursBetween(poolishFridge, mainStart);
 
       const idealPreheat = addMinutes(bake, -60);
-      const preheat = nearestWorkMomentBefore(idealPreheat, bake);
-
-      const poolishColdHours = hoursBetween(poolishFridge, mixStart);
-      const stockHours = hoursBetween(stockFridge, ball);
-      const coldBallHours = hoursBetween(ball, roomProof);
-      const warmBallHours = hoursBetween(roomProof, bake);
+      let preheat = idealPreheat;
+      if (!isWorkTime(preheat)) {
+        const block = latestWorkBlockEndingAtOrBefore(bake, 60);
+        if (block) preheat = block.start;
+      }
       const preheatHours = hoursBetween(preheat, bake);
 
-      const shifted = [
-        Math.abs(poolishFridge - idealPoolishFridge),
-        Math.abs(stockFridge - idealStockEnd),
-        Math.abs(ball - idealBall),
-        Math.abs(roomProof - idealRoomProof),
-        Math.abs(preheat - idealPreheat)
-      ].some(ms => ms > 60000);
-
-      if (shifted) {
-        warnings.push('Der Ablauf wurde automatisch auf dein Arbeitsfenster 07:00–22:00 angepasst. Passive Kühlphasen werden dafür bei Bedarf passend verlängert oder verkürzt.');
+      if (poolishColdHours > 20) {
+        warnings.push(`Wegen des 07:00–22:00-Fensters liegt der Poolish in diesem Plan rund ${roundTo(poolishColdHours, 1).toLocaleString('de-DE')} h im Kühlschrank statt nur 16 h. Das ist bei 3–4 °C in Ordnung; verwende ihn, solange er noch luftig ist und nicht deutlich eingefallen riecht.`);
       }
-      if (warmBallHours < 2) warnings.push(`Die warme Stückgare ist mit ${roundTo(warmBallHours, 1).toLocaleString('de-DE')} h recht kurz. Für diesen sehr frühen Backzeitpunkt die Teiglinge genau beobachten und möglichst nicht eiskalt verarbeiten.`);
-      if (warmBallHours > 4.5) warnings.push(`Die warme Stückgare ist mit ${roundTo(warmBallHours, 1).toLocaleString('de-DE')} h lang. Kühl lagern, bis die Teiglinge wirklich warm gehen sollen, und Überreife vermeiden.`);
-      if (poolishColdHours > 30) warnings.push(`Der Poolish liegt rund ${roundTo(poolishColdHours, 1).toLocaleString('de-DE')} h kalt. Kühlschrank wirklich bei 3–4 °C halten.`);
-      if (poolishColdHours < 18) warnings.push(`Die kalte Poolish-Reife ist mit ${roundTo(poolishColdHours, 1).toLocaleString('de-DE')} h relativ kurz. Der Plan funktioniert, entwickelt aber etwas weniger Aroma.`);
-      if (stockHours > 20) warnings.push(`Die kalte Stockgare ist mit ${roundTo(stockHours, 1).toLocaleString('de-DE')} h lang. Besonders auf 3–4 °C und maximal etwa +50–70 % Volumenzunahme achten.`);
-      if (stockHours < 10) warnings.push(`Die kalte Stockgare ist mit ${roundTo(stockHours, 1).toLocaleString('de-DE')} h relativ kurz. Wenn möglich einen etwas späteren Backzeitpunkt wählen.`);
-      if (preheatHours > 2.5) warnings.push('Der gewählte Backzeitpunkt erfordert sehr frühes Vorheizen. Für einen Pizzaofen ist ein Backstart ab etwa 08:00 Uhr praktischer.');
+      if (poolishColdHours < 16) {
+        warnings.push('Der Poolish erreicht in diesem Plan keine 16 Stunden kalte Reife. Wähle einen späteren Backzeitpunkt.');
+      }
+      if (bake.getTime() < Date.now()) {
+        warnings.unshift('Der gewählte Backzeitpunkt liegt bereits in der Vergangenheit.');
+      } else if (poolishStart.getTime() < Date.now() - 15 * 60000) {
+        const lateHours = (Date.now() - poolishStart.getTime()) / 3600000;
+        warnings.unshift(`Der ideale Poolish-Start liegt bereits ${lateHours < 1 ? Math.round(lateHours * 60) + ' Minuten' : roundTo(lateHours, 1).toLocaleString('de-DE') + ' Stunden'} zurück. Für den vollständigen Ursprungsablauf einen späteren Backzeitpunkt wählen.`);
+      }
 
       const steps = [
         {
-          icon: '🥣', time: fmtRange(poolishStart, poolishFridge), title: 'Poolish ansetzen & anspringen lassen',
-          text: `Poolish für alle Chargen separat ansetzen. Das Grundverhältnis beträgt je 1.000 g Gesamtmehl: 190 g Poolish-Mehl + 190 g Wasser + 0,5 g Trockenhefe + 3 g Honig. Rund 40 Minuten bei 20–22 °C stehen lassen.`
+          icon: '🥣', time: fmtRange(poolishStart, poolishFridge), title: 'Poolish ansetzen · 1 Stunde anspringen',
+          text: `Poolish für jede Charge separat ansetzen. Bei 20–22 °C abgedeckt stehen lassen. Nach etwa 1 Stunde soll er erste Bläschen zeigen; dann direkt kalt stellen.`
         },
         {
-          icon: '❄️', time: fmtDate(poolishFridge), title: 'Poolish kalt stellen',
-          text: `Abgedeckt bei 3–4 °C lagern. Bis zum Hauptteig sind in diesem Plan etwa ${roundTo(poolishColdHours, 1).toLocaleString('de-DE')} Stunden kalte Poolish-Reife vorgesehen.`
+          icon: '❄️', time: fmtDate(poolishFridge), title: 'Poolish in den Kühlschrank',
+          text: `Bei 3–4 °C lagern. Bis zur ersten Hauptteig-Charge sind etwa ${roundTo(poolishColdHours, 1).toLocaleString('de-DE')} Stunden vorgesehen – mindestens 16 Stunden wie im Ursprungsrezept. Die Poolish-Portionen erst unmittelbar vor ihrer jeweiligen Charge herausnehmen.`
         },
         {
-          icon: '🌀', time: fmtRange(mixStart, stockFridge), title: 'Hauptteige herstellen',
-          text: `${batchCount} ${batchCount === 1 ? 'Charge' : 'Chargen'} nacheinander, je ca. ${BASE.batchMinutes} Minuten. Kaltes Wasser verwenden; Ziel-Teigtemperatur nach dem Kneten 21–23 °C. Jede fertige Charge kurz entspannen lassen und einmal straffen/falten.`
+          icon: '🌀', time: fmtRange(mainStart, mixingEnd), title: 'Hauptteig(e) herstellen',
+          text: `${batchCount} ${batchCount === 1 ? 'Charge' : 'Chargen'} nacheinander, je ungefähr ${BASE.batchMinutes} Minuten. Poolish mit Wasser verrühren, etwa die Hälfte des Mehls einkneten, Salz zugeben, restliches Mehl einarbeiten und anschließend bis zu einem elastischen, leicht klebrigen Teig kneten. Ziel-Teigtemperatur: etwa 21–23 °C.`
         },
         {
-          icon: '🧊', time: fmtDate(stockFridge), title: 'Kalte Stockgare starten',
-          text: `Teige als große Ballen abgedeckt bei 3–4 °C lagern. Geplant sind etwa ${roundTo(stockHours, 1).toLocaleString('de-DE')} Stunden. Nicht auf Verdopplung warten: +50–70 % Volumen reichen. Bei deutlich stärkerem Wachstum früher portionieren.`
+          icon: '⏱️', time: fmtRange(mixingEnd, tenMinuteRestEnd), title: '10 Minuten Teigruhe',
+          text: `Die fertigen Teige abgedeckt auf einer unbe-mehlten Fläche oder in der Schüssel entspannen lassen. Bei mehreren Chargen können die früheren Teige während der nächsten Maschinencharge bereits ruhen.`
         },
         {
-          icon: '⚪', time: fmtDate(ball), title: 'Teiglinge portionieren & rundwirken',
-          text: `In genau ${batchSizes.reduce((a,b) => a+b,0)} Teiglinge à ca. ${Math.round(ballMass)} g teilen. Sauber rundwirken und mit Abstand in geschlossene Teigboxen setzen. Danach noch etwa ${roundTo(coldBallHours, 1).toLocaleString('de-DE')} Stunden bei 3–4 °C halten.`
+          icon: '🫒', time: fmtRange(stockStart, stockEnd), title: 'Straffen & kurze Stockgare',
+          text: `Hände leicht ölen, den Teig von zwei Seiten anheben und nach unten einfalten, bis eine gespannte Kugel entsteht. In eine leicht geölte Schüssel geben und ungefähr 30 Minuten abgedeckt ruhen lassen. Keine lange kalte Stockgare mehr.`
         },
         {
-          icon: '🌡️', time: fmtDate(roomProof), title: 'Warme Stückgare starten',
-          text: `Teigboxen aus der Kühlung nehmen. Bis zum Backstart bleiben etwa ${roundTo(warmBallHours, 1).toLocaleString('de-DE')} Stunden bei idealerweise 20–22 °C. Bei über 24 °C später herausnehmen oder länger in einer Kühlbox halten.`
+          icon: '⚪', time: fmtDate(ballTime), title: 'Teiglinge abstechen & rundwirken',
+          text: `In genau ${count} Teiglinge à ca. ${Math.round(ballMass)} g teilen. Oberseite beim Arbeiten oben lassen, Seiten nach innen falten und anschließend straff rundwirken. Bei vielen Teiglingen ruhig 10–20 Minuten vor diesem Zeitpunkt mit dem Portionieren beginnen.`
+        },
+        {
+          icon: '🌡️', time: fmtRange(ballTime, bake), title: 'Stückgare · etwa 2 Stunden',
+          text: `Teigboxen geschlossen bei idealerweise 20–22 °C stehen lassen. Bei über 24 °C eher einen kühleren Raum wählen oder die Stückgare etwas verkürzen. Nicht im warmen Auto stehen lassen. Die Teiglinge sollen weich und luftig werden, aber als einzelne Kugeln erkennbar bleiben.`
         },
         {
           icon: '🔥', time: fmtDate(preheat), title: 'Ofen vorheizen',
-          text: `Pizzaofen möglichst windgeschützt betreiben. Ziel für den Stein etwa 400–430 °C. Haushaltsbackofen: maximale Temperatur mit Stein/Stahl. Geplante Vorheizzeit: ca. ${roundTo(preheatHours, 1).toLocaleString('de-DE')} Stunden.`
+          text: `Pizzaofen möglichst windgeschützt etwa ${Math.round(preheatHours * 60)} Minuten vorheizen. Ziel für den Stein ca. 400–430 °C. Bei starkem Wind ausreichend Zeit zum erneuten Aufheizen zwischen den Pizzen einplanen.`
         },
         {
           icon: '🍕', time: fmtDate(bake), title: 'Backstart',
-          text: `Teiglinge einzeln entnehmen. Sie sollen weich und luftig sein, aber noch Spannung haben. Mitte nicht papierdünn ausziehen; bei geringerer Ofentemperatur Belag eher sparsam halten.`
+          text: `Teiglinge einzeln entnehmen und möglichst schonend öffnen. Der Rand bleibt unangetastet; die Mitte nicht papierdünn ausziehen. So bleibt bei etwas niedrigerer Ofentemperatur mehr Stabilitätsreserve.`
         }
       ];
 
-      $('timelineSubtitle').textContent = `Backstart ${fmtDate(bake)} · ${batchCount} ${batchCount === 1 ? 'Maschinencharge' : 'Maschinenchargen'} · Arbeitsfenster 07:00–22:00`;
+      $('timelineSubtitle').textContent = `Backstart ${fmtDate(bake)} · ${batchCount} ${batchCount === 1 ? 'Maschinencharge' : 'Maschinenchargen'} · Ursprungsablauf mit 16 h+ Poolish`;
       const timeline = $('timeline');
       timeline.innerHTML = '';
 
@@ -936,12 +918,6 @@
           </div>`;
         timeline.appendChild(node);
       });
-
-      const hoursUntilPoolish = (poolishStart.getTime() - Date.now()) / 3600000;
-      if (hoursUntilPoolish < -0.25) {
-        const lateBy = Math.abs(hoursUntilPoolish);
-        warnings.unshift(`Der geplante Poolish-Start liegt bereits etwa ${lateBy < 1 ? Math.round(lateBy * 60) + ' Minuten' : roundTo(lateBy, 1).toLocaleString('de-DE') + ' Stunden'} zurück. Wähle einen späteren Backzeitpunkt.`);
-      }
 
       if (warnings.length) {
         notice.style.display = 'block';
@@ -968,10 +944,10 @@
       renderRecipe(count, batchSizes, requestedBallMass);
       renderTimeline(bake, batchSizes, effectiveBallMass);
       results.classList.add('visible');
-      localStorage.setItem('pizzaPlan.v12.lastBakeDate', $('bakeDate').value);
-      localStorage.setItem('pizzaPlan.v12.lastBakeClock', $('bakeClock').value);
-      localStorage.setItem('pizzaPlan.v12.lastCount', String(count));
-      localStorage.setItem('pizzaPlan.v12.lastBallMass', rawBallMass);
+      localStorage.setItem('pizzaPlan.v13.lastBakeDate', $('bakeDate').value);
+      localStorage.setItem('pizzaPlan.v13.lastBakeClock', $('bakeClock').value);
+      localStorage.setItem('pizzaPlan.v13.lastCount', String(count));
+      localStorage.setItem('pizzaPlan.v13.lastBallMass', rawBallMass);
     }
 
     form.addEventListener('submit', (e) => {
@@ -993,10 +969,10 @@
       if (e.target === installSheet) installSheet.classList.remove('open');
     });
 
-    const savedBakeDate = localStorage.getItem('pizzaPlan.v12.lastBakeDate');
-    const savedBakeClock = localStorage.getItem('pizzaPlan.v12.lastBakeClock');
-    const savedCount = localStorage.getItem('pizzaPlan.v12.lastCount');
-    const savedBallMass = localStorage.getItem('pizzaPlan.v12.lastBallMass');
+    const savedBakeDate = localStorage.getItem('pizzaPlan.v13.lastBakeDate');
+    const savedBakeClock = localStorage.getItem('pizzaPlan.v13.lastBakeClock');
+    const savedCount = localStorage.getItem('pizzaPlan.v13.lastCount');
+    const savedBallMass = localStorage.getItem('pizzaPlan.v13.lastBallMass');
     if (savedBakeDate && savedBakeClock) {
       $('bakeDate').value = savedBakeDate;
       $('bakeClock').value = savedBakeClock;
