@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#9C2F22" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="PizzaPlan erstellt aus Backzeitpunkt und Menge einen optimierten Pizza-Teig-Zeitplan mit Poolish, kalter Stockgare und kontrollierter Stückgare." />
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PizzaPlan" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+
+  <title>PizzaPlan</title>
+
+  <style>
+    :root {
+      --bg: #f7f2ea;
+      --surface: rgba(255,255,255,.86);
+      --surface-solid: #ffffff;
+      --text: #201b17;
+      --muted: #756d64;
+      --line: #e7ded3;
+      --brand: #9c2f22;
+      --brand-dark: #7f241a;
+      --brand-soft: #f4dfd9;
+      --accent: #dd9c43;
+      --green: #2f6f53;
+      --green-soft: #e4f0e9;
+      --warn: #8a5a19;
+      --warn-soft: #fff0d6;
+      --shadow: 0 12px 40px rgba(49, 38, 27, .08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 5% -10%, rgba(221,156,67,.18), transparent 34%),
+        radial-gradient(circle at 105% 8%, rgba(156,47,34,.12), transparent 31%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+    }
+
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+
+    .app {
+      width: min(760px, 100%);
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 2px 2px 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(71, 39, 26, .14);
+    }
+
+    .brand h1 {
+      font-size: 24px;
+      line-height: 1;
+      margin: 0 0 4px;
+      letter-spacing: -.03em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .install-btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.72);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      margin-bottom: 14px;
+    }
+
+    .hero h2 {
+      font-size: clamp(28px, 7vw, 44px);
+      line-height: 1.02;
+      letter-spacing: -.045em;
+      margin: 0 0 10px;
+      max-width: 620px;
+    }
+
+    .hero .lead {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 15px;
+      max-width: 620px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: .02em;
+      padding-left: 2px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255,255,255,.95);
+      color: var(--text);
+      padding: 0 14px;
+      outline: none;
+      transition: border .2s, box-shadow .2s;
+    }
+
+    input:focus {
+      border-color: rgba(156,47,34,.55);
+      box-shadow: 0 0 0 4px rgba(156,47,34,.09);
+    }
+
+    .primary {
+      width: 100%;
+      border: 0;
+      background: var(--brand);
+      color: #fff;
+      min-height: 54px;
+      border-radius: 16px;
+      font-weight: 850;
+      font-size: 16px;
+      margin-top: 14px;
+      box-shadow: 0 9px 22px rgba(156,47,34,.22);
+      cursor: pointer;
+    }
+
+    .primary:active { transform: translateY(1px); background: var(--brand-dark); }
+
+    .notice {
+      display: none;
+      margin-top: 14px;
+      border-radius: 15px;
+      padding: 12px 13px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 650;
+    }
+
+    .results { display: none; }
+    .results.visible { display: block; }
+
+    .section-card {
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -.025em;
+    }
+
+    .section-head p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      padding: 12px;
+      background: rgba(247,242,234,.75);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 5px;
+    }
+
+    .stat strong { font-size: 17px; letter-spacing: -.02em; }
+
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .recipe-block {
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      overflow: hidden;
+      background: rgba(255,255,255,.72);
+    }
+
+    .recipe-title {
+      padding: 13px 14px;
+      font-weight: 850;
+      font-size: 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .recipe-title small { color: var(--muted); font-weight: 700; }
+
+    .ingredient {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(231,222,211,.72);
+      font-size: 14px;
+    }
+
+    .ingredient:last-child { border-bottom: 0; }
+    .ingredient span { color: var(--muted); }
+    .ingredient strong { white-space: nowrap; }
+
+    .batch-list {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .batch-chip {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .timeline {
+      position: relative;
+      margin-top: 4px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 17px;
+      top: 18px;
+      bottom: 18px;
+      width: 2px;
+      background: var(--line);
+    }
+
+    .step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .dot {
+      position: relative;
+      z-index: 2;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      font-size: 16px;
+    }
+
+    .step-main {
+      padding: 1px 0 12px;
+    }
+
+    .step-time {
+      font-size: 12px;
+      color: var(--brand);
+      font-weight: 850;
+      margin-bottom: 3px;
+      letter-spacing: .01em;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 850;
+      margin-bottom: 4px;
+      letter-spacing: -.01em;
+    }
+
+    .step-text {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .guardrail {
+      margin-top: 16px;
+      background: var(--green-soft);
+      border: 1px solid #cfe2d6;
+      color: #285e47;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .guardrail strong { display: block; margin-bottom: 3px; }
+
+    .micro {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .install-sheet {
+      position: fixed;
+      inset: 0;
+      background: rgba(30,23,18,.32);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      z-index: 10;
+    }
+
+    .install-sheet.open { display: flex; }
+
+    .sheet {
+      width: min(560px, 100%);
+      background: #fff;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 70px rgba(28,18,11,.22);
+    }
+
+    .sheet h3 { margin: 0 0 10px; font-size: 20px; }
+    .sheet p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+    .sheet ol { margin: 0 0 16px 22px; padding: 0; color: var(--text); font-size: 14px; line-height: 1.7; }
+    .sheet button { width: 100%; min-height: 48px; border-radius: 14px; border: 0; background: #eee8e1; font-weight: 800; cursor: pointer; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 22px 8px 8px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 620px) {
+      body { padding-left: 12px; padding-right: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .recipe-grid { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+      .install-btn { padding: 9px 10px; }
+      .hero, .section-card { padding: 18px; }
+    }
+
+    @media (display-mode: standalone) {
+      .install-btn { display: none; }
+      body { padding-top: max(14px, env(safe-area-inset-top)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon-192.png" alt="PizzaPlan Icon" />
+        <div>
+          <h1>PizzaPlan</h1>
+          <p>Poolish · 63 % Hydration · kontrollierte Gare</p>
+        </div>
+      </div>
+      <button class="install-btn" id="installBtn" type="button">App installieren</button>
+    </header>
+
+    <section class="card hero">
+      <div class="hero-kicker">🍕 OPTIMIERTER ABLAUF</div>
+      <h2>Wann soll die erste Pizza in den Ofen?</h2>
+      <p class="lead">Backzeitpunkt und Anzahl eingeben. PizzaPlan rechnet Zutaten, Maschinenchargen und den kompletten Ablauf rückwärts aus.</p>
+
+      <form id="plannerForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="bakeTime">BACKZEITPUNKT</label>
+            <input type="datetime-local" id="bakeTime" required />
+          </div>
+          <div class="field">
+            <label for="pizzaCount">PIZZEN</label>
+            <input type="number" id="pizzaCount" min="1" max="60" step="1" value="18" inputmode="numeric" required />
+          </div>
+        </div>
+        <button class="primary" type="submit">Zeitplan erstellen</button>
+        <div class="notice" id="notice"></div>
+      </form>
+    </section>
+
+    <div class="results" id="results">
+      <section class="card section-card">
+        <div class="section-head">
+          <div>
+            <h3>Rezept</h3>
+            <p>Basis: 6 Teiglinge pro Maschinencharge</p>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat"><span>Teiglinge</span><strong id="statPizzas">18</strong></div>
+          <div class="stat"><span>Chargen</span><strong id="statBatches">3</strong></div>
+          <div class="stat"><span>je Teigling</span><strong id="statBall">279 g</strong></div>
+          <div class="stat"><span>Gesamtteig</span><strong id="statTotal">5,03 kg</strong></div>
+        </div>
+
+        <div class="recipe-grid">
+          <div class="recipe-block">
+            <div class="recipe-title">Gesamtmenge <small id="recipeTotalLabel">für 18 Pizzen</small></div>
+            <div class="ingredient"><span>Poolish-Mehl</span><strong id="tPoolishFlour">570 g</strong></div>
+            <div class="ingredient"><span>Poolish-Wasser</span><strong id="tPoolishWater">570 g</strong></div>
+            <div class="ingredient"><span>Trockenhefe</span><strong id="tYeast">1,5 g</strong></div>
+            <div class="ingredient"><span>Honig</span><strong id="tHoney">9 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Mehl</span><strong id="tMainFlour">2.460 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Wasser</span><strong id="tMainWater">1.338 g</strong></div>
+            <div class="ingredient"><span>Salz</span><strong id="tSalt">78 g</strong></div>
+          </div>
+
+          <div class="recipe-block">
+            <div class="recipe-title">Standardcharge <small>6 Teiglinge</small></div>
+            <div class="ingredient"><span>Poolish-Mehl</span><strong>190 g</strong></div>
+            <div class="ingredient"><span>Poolish-Wasser</span><strong>190 g</strong></div>
+            <div class="ingredient"><span>Trockenhefe</span><strong>0,5 g</strong></div>
+            <div class="ingredient"><span>Honig</span><strong>3 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Mehl</span><strong>820 g</strong></div>
+            <div class="ingredient"><span>Hauptteig-Wasser</span><strong>446 g</strong></div>
+            <div class="ingredient"><span>Salz</span><strong>26 g</strong></div>
+          </div>
+        </div>
+
+        <div class="batch-list" id="batchList"></div>
+        <p class="micro">Das ergibt ca. 63 % Hydration, 2,57 % Salz bezogen auf die Gesamtmehlmenge und rund 279 g Teig pro Pizza. Bei sehr kleinen Hefemengen ist eine Feinwaage sinnvoll.</p>
+      </section>
+
+      <section class="card section-card">
+        <div class="section-head">
+          <div>
+            <h3>Zeitplan</h3>
+            <p id="timelineSubtitle">Rückwärts vom Backzeitpunkt gerechnet</p>
+          </div>
+        </div>
+
+        <div class="timeline" id="timeline"></div>
+
+        <div class="guardrail">
+          <strong>Wichtiger als die Uhr: der Teig.</strong>
+          In der kalten Stockgare nicht auf Verdopplung warten. Ziel sind etwa <b>+50–70 % Volumen</b>. Wenn der Teig deutlich darüber liegt, früher portionieren. Die Teiglinge sollen weich und luftig sein, aber noch als einzelne Kugeln stehen und nicht in der Box zerfließen.
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      PizzaPlan ist auf den hier optimierten Poolish-Ablauf ausgelegt. Kühlschrank ideal 3–4 °C, Ziel-Teigtemperatur nach dem Kneten 21–23 °C.
+    </footer>
+  </main>
+
+  <div class="install-sheet" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="sheet">
+      <h3 id="installTitle">PizzaPlan aufs iPhone</h3>
+      <p>Nach dem Veröffentlichen über GitHub Pages öffnest du PizzaPlan in Safari.</p>
+      <ol>
+        <li>Unten auf <b>Teilen</b> tippen.</li>
+        <li><b>Zum Home-Bildschirm</b> wählen.</li>
+        <li>Mit <b>Hinzufügen</b> bestätigen.</li>
+      </ol>
+      <button id="closeInstall" type="button">Verstanden</button>
+    </div>
+  </div>
+
+  <script>
+    const BASE = Object.freeze({
+      pizzas: 6,
+      poolishFlour: 190,
+      poolishWater: 190,
+      yeast: 0.5,
+      honey: 3,
+      mainFlour: 820,
+      mainWater: 446,
+      salt: 26,
+      batchMinutes: 20,
+      maxBatchPizzas: 6
+    });
+
+    const $ = (id) => document.getElementById(id);
+    const form = $('plannerForm');
+    const results = $('results');
+    const notice = $('notice');
+
+    function roundTo(value, digits = 0) {
+      const f = 10 ** digits;
+      return Math.round((value + Number.EPSILON) * f) / f;
+    }
+
+    function fmtG(value, forceDecimal = false) {
+      const digits = forceDecimal || value < 10 ? 1 : 0;
+      return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(roundTo(value, digits))} g`;
+    }
+
+    function fmtKg(valueG) {
+      if (valueG < 1000) return fmtG(valueG);
+      return `${new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(valueG / 1000)} kg`;
+    }
+
+    function fmtDate(date) {
+      return new Intl.DateTimeFormat('de-DE', {
+        weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+      }).format(date).replace(',', ' ·');
+    }
+
+    function addMinutes(date, minutes) {
+      return new Date(date.getTime() + minutes * 60000);
+    }
+
+    function localDateTimeValue(date) {
+      const p = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${p(date.getMonth()+1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}`;
+    }
+
+    function getBatchSizes(count) {
+      const sizes = [];
+      let left = count;
+      while (left > 0) {
+        const size = Math.min(BASE.maxBatchPizzas, left);
+        sizes.push(size);
+        left -= size;
+      }
+      return sizes;
+    }
+
+    function ingredientsFor(pizzas) {
+      const f = pizzas / BASE.pizzas;
+      return {
+        poolishFlour: BASE.poolishFlour * f,
+        poolishWater: BASE.poolishWater * f,
+        yeast: BASE.yeast * f,
+        honey: BASE.honey * f,
+        mainFlour: BASE.mainFlour * f,
+        mainWater: BASE.mainWater * f,
+        salt: BASE.salt * f
+      };
+    }
+
+    function totalDough(i) {
+      return i.poolishFlour + i.poolishWater + i.yeast + i.honey + i.mainFlour + i.mainWater + i.salt;
+    }
+
+    function setDefaultBakeTime() {
+      const now = new Date();
+      const d = new Date(now);
+      d.setDate(d.getDate() + 2);
+      d.setHours(12, 0, 0, 0);
+      $('bakeTime').value = localDateTimeValue(d);
+    }
+
+    function renderRecipe(count, batchSizes) {
+      const total = ingredientsFor(count);
+      const dough = totalDough(total);
+      const perBall = dough / count;
+
+      $('statPizzas').textContent = count;
+      $('statBatches').textContent = batchSizes.length;
+      $('statBall').textContent = `${Math.round(perBall)} g`;
+      $('statTotal').textContent = fmtKg(dough);
+      $('recipeTotalLabel').textContent = `für ${count} ${count === 1 ? 'Pizza' : 'Pizzen'}`;
+
+      $('tPoolishFlour').textContent = fmtG(total.poolishFlour);
+      $('tPoolishWater').textContent = fmtG(total.poolishWater);
+      $('tYeast').textContent = fmtG(total.yeast, true);
+      $('tHoney').textContent = fmtG(total.honey, total.honey < 10);
+      $('tMainFlour').textContent = fmtG(total.mainFlour);
+      $('tMainWater').textContent = fmtG(total.mainWater);
+      $('tSalt').textContent = fmtG(total.salt);
+
+      const batchList = $('batchList');
+      batchList.innerHTML = '';
+      batchSizes.forEach((size, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'batch-chip';
+        if (size === 6) {
+          chip.textContent = `Charge ${idx + 1}: 6 × Standardrezept`;
+        } else {
+          const ing = ingredientsFor(size);
+          chip.textContent = `Charge ${idx + 1}: ${size} Teiglinge · ${Math.round(totalDough(ing))} g Teig`;
+        }
+        batchList.appendChild(chip);
+      });
+    }
+
+    function renderTimeline(bake, batchSizes) {
+      const batchCount = batchSizes.length;
+      const ball = addMinutes(bake, -300);          // T - 5 h
+      const roomProof = addMinutes(bake, -180);     // T - 3 h
+      const preheat = addMinutes(bake, -60);        // T - 1 h
+      const stockFridge = addMinutes(bake, -1170);  // T - 19 h 30
+      const mixStart = addMinutes(stockFridge, -(batchCount * BASE.batchMinutes));
+      const poolishFridge = addMinutes(mixStart, -1290); // 21 h 30 before mixing
+      const poolishStart = addMinutes(poolishFridge, -40);
+
+      const steps = [
+        {
+          icon: '🥣', time: poolishStart, title: 'Poolish ansetzen',
+          text: `Je Maschinencharge separat ansetzen. 190 g Mehl + 190 g Wasser + 0,5 g Trockenhefe + 3 g Honig für eine 6er-Charge. Abgedeckt ca. 40 Minuten bei 20–22 °C anspringen lassen.`
+        },
+        {
+          icon: '❄️', time: poolishFridge, title: 'Poolish kalt stellen',
+          text: `In den Kühlschrank bei 3–4 °C. Bis zum Hauptteig rund 21½ Stunden kalt reifen lassen.`
+        },
+        {
+          icon: '🌀', time: mixStart, title: 'Hauptteige herstellen',
+          text: `${batchCount} ${batchCount === 1 ? 'Charge' : 'Chargen'} nacheinander, je ca. ${BASE.batchMinutes} Minuten einplanen. Kaltes Wasser verwenden und nach dem Kneten 21–23 °C Teigtemperatur anstreben. Jede fertige Charge 10–20 Minuten entspannen lassen, einmal straffen/falten.`
+        },
+        {
+          icon: '🧊', time: stockFridge, title: 'Kalte Stockgare',
+          text: `Teige als große Ballen abgedeckt bei 3–4 °C lagern. Nicht auf Verdopplung warten: bis zum Portionieren sind ungefähr +50–70 % Volumen das Ziel. Wenn der Teig früher stark aufgeht, den nächsten Schritt vorziehen.`
+        },
+        {
+          icon: '⚪', time: ball, title: 'Teiglinge rundwirken',
+          text: `In ${batchSizes.reduce((a,b) => a+b,0)} Teiglinge à ca. 279 g teilen, sauber rundwirken und mit Abstand in geschlossene Teigboxen setzen. Danach zunächst weiter kühl bei 3–4 °C lagern.`
+        },
+        {
+          icon: '🌡️', time: roomProof, title: 'Warme Stückgare starten',
+          text: `Teigboxen aus der Kühlung nehmen und ca. 3 Stunden bei 20–22 °C akklimatisieren. Bei über 24 °C eher nur 2–2½ Stunden warm stehen lassen oder länger in einer Kühlbox halten.`
+        },
+        {
+          icon: '🔥', time: preheat, title: 'Ofen vorheizen',
+          text: `Mindestens 60 Minuten einplanen. Pizzaofen möglichst windgeschützt betreiben; als Ziel für den Stein etwa 400–430 °C. Haushaltsbackofen: maximale Temperatur mit Stein/Stahl und ausreichend Vorheizzeit.`
+        },
+        {
+          icon: '🍕', time: bake, title: 'Backstart',
+          text: `Teiglinge einzeln entnehmen. Sie sollten weich und luftig sein, aber noch Spannung haben. Mitte nicht papierdünn ausziehen und bei niedrigerer Ofentemperatur den Belag eher sparsam halten.`
+        }
+      ];
+
+      $('timelineSubtitle').textContent = `Backstart ${fmtDate(bake)} · ${batchCount} ${batchCount === 1 ? 'Maschinencharge' : 'Maschinenchargen'}`;
+      const timeline = $('timeline');
+      timeline.innerHTML = '';
+
+      steps.forEach(step => {
+        const node = document.createElement('div');
+        node.className = 'step';
+        node.innerHTML = `
+          <div class="dot" aria-hidden="true">${step.icon}</div>
+          <div class="step-main">
+            <div class="step-time">${fmtDate(step.time)}</div>
+            <div class="step-title">${step.title}</div>
+            <div class="step-text">${step.text}</div>
+          </div>`;
+        timeline.appendChild(node);
+      });
+
+      const hoursUntilPoolish = (poolishStart.getTime() - Date.now()) / 3600000;
+      if (hoursUntilPoolish < -0.25) {
+        notice.style.display = 'block';
+        const lateBy = Math.abs(hoursUntilPoolish);
+        notice.textContent = `Der optimale Startpunkt liegt bereits etwa ${lateBy < 1 ? Math.round(lateBy * 60) + ' Minuten' : roundTo(lateBy, 1).toLocaleString('de-DE') + ' Stunden'} zurück. Für dieses optimierte Rezept am besten einen späteren Backzeitpunkt wählen.`;
+      } else {
+        notice.style.display = 'none';
+      }
+    }
+
+    function calculate() {
+      const bakeValue = $('bakeTime').value;
+      const count = parseInt($('pizzaCount').value, 10);
+      if (!bakeValue || !Number.isFinite(count) || count < 1) return;
+
+      const bake = new Date(bakeValue);
+      const batchSizes = getBatchSizes(count);
+      renderRecipe(count, batchSizes);
+      renderTimeline(bake, batchSizes);
+      results.classList.add('visible');
+      localStorage.setItem('pizzaPlan.lastBake', bakeValue);
+      localStorage.setItem('pizzaPlan.lastCount', String(count));
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      calculate();
+      setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    });
+
+    $('pizzaCount').addEventListener('change', () => {
+      if (results.classList.contains('visible')) calculate();
+    });
+    $('bakeTime').addEventListener('change', () => {
+      if (results.classList.contains('visible')) calculate();
+    });
+
+    const installSheet = $('installSheet');
+    $('installBtn').addEventListener('click', () => installSheet.classList.add('open'));
+    $('closeInstall').addEventListener('click', () => installSheet.classList.remove('open'));
+    installSheet.addEventListener('click', (e) => {
+      if (e.target === installSheet) installSheet.classList.remove('open');
+    });
+
+    const savedBake = localStorage.getItem('pizzaPlan.lastBake');
+    const savedCount = localStorage.getItem('pizzaPlan.lastCount');
+    if (savedBake) $('bakeTime').value = savedBake; else setDefaultBakeTime();
+    if (savedCount) $('pizzaCount').value = savedCount;
+
+    calculate();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
